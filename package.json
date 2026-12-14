@@ -1,0 +1,21 @@
+{
+  "name": "veritas-security",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@lucide/astro": "^1.91.0",
+    "@playwright/test": "^1.66.0",
+    "astro": "^7.5.1",
+    "sharp": "^0.35.6"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

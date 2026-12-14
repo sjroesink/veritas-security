@@ -1,0 +1,28 @@
+---
+import { services, serviceUrl } from '../data';
+import { ArrowUpRight } from '@lucide/astro';
+const { limit = services.length } = Astro.props;
+---
+<div class="cards">
+  {services.slice(0, limit).map(({name,slug,image,icon: Icon}) => (
+    <a class="card" href={serviceUrl(slug)}>
+      <img src={'/images/' + image + '.webp'} loading="lazy" alt="" width="620" height="480" />
+      <Icon class="card-icon" size={35} stroke-width={1.6}/>
+      <h3>{name}</h3>
+      <ArrowUpRight class="card-arrow" size={25}/>
+    </a>
+  ))}
+</div>
+<style>
+  .cards {display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card {display:flex;position:relative;align-items:end;justify-content:space-between;isolation:isolate;overflow:hidden;aspect-ratio:1.28;padding:clamp(20px,2.1vw,34px);border-radius:14px;background:var(--ink);color:white}
+  .card img,.card:before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .55s}
+  .card:before {content:'';background:linear-gradient(180deg,#06173480,transparent 55%),linear-gradient(0deg,#021332ee,#0c285025 72%);z-index:-1}
+  .card:hover img {transform:scale(1.055)}
+  .card-icon {position:absolute;top:10%;left:8%}
+  h3 {font-size:clamp(19px,1.8vw,28px);letter-spacing:-.04em;line-height:1.15;overflow-wrap:anywhere}
+  .card-arrow {flex:none;transition:transform .2s}
+  .card:hover .card-arrow {transform:translate(3px,-3px)}
+  @media(max-width:1050px){.cards{gap:16px;grid-template-columns:repeat(2,1fr)}.card{aspect-ratio:1.5}.cards .card:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:3}}
+  @media(max-width:670px){.cards{grid-template-columns:1fr}.cards .card,.cards .card:last-child:nth-child(odd){aspect-ratio:1.55;padding:24px}h3{font-size:22px}}
+</style>

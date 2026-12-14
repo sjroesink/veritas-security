@@ -1,0 +1,159 @@
+---
+import Site from '../layouts/Site.astro';
+import Services from '../components/Services.astro';
+import { ArrowDown, ArrowRight, ArrowLeft, Phone, ArrowUpRight, Check } from '@lucide/astro';
+import { contact } from '../data';
+
+const slides = [
+  {
+    image:'hero', title:['Vertrouwen is goed.', 'Zekerheid is beter'],
+    text:'Uw beveiligingspartner in Twente. Wij beveiligen bedrijven, instellingen en woningen, dag en nacht.',
+    href:'#diensten', cta:'Onze diensten',
+  },
+  {
+    image:'onderweg', title:['Onderweg in Twente.', 'Ook ’s nachts'],
+    text:'Van de eerste openingsronde tot de laatste sluitronde. Onze surveillanten houden uw locatie in het oog.',
+    href:'/beveiliging/mobiele-surveillance/', cta:'Mobiele surveillance',
+  },
+  {
+    image:'ronde', title:['Een vertrouwd', 'gezicht op locatie'],
+    text:'Onze beveiligers kennen uw gebouw, ontvangen bezoekers en staan klaar voor uw medewerkers.',
+    href:'/beveiliging/objectbeveiliging/', cta:'Objectbeveiliging',
+  },
+];
+---
+<Site title="Beveiligingsbedrijf in Hengelo en Twente" description="Veritas Security uit Hengelo biedt 24/7 beveiliging in Twente. Van mobiele surveillance tot objectbeveiliging en alarmopvolging. Vraag een vrijblijvende offerte aan.">
+  <section class="hero" aria-label="Uitgelicht" aria-roledescription="carrousel">
+    <div aria-live="polite" aria-atomic="true" class="slides">
+      {slides.map(({ image,title,text,href,cta },i) => {
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return <article class="slide" aria-hidden={i!==0 ? 'true' : 'false'} inert={i!==0}>
+          <img class="scene" src={'/images/'+image+'.webp'} alt="" fetchpriority={i===0?'high':'low'} />
+          <div class="wrap">
+            <div class="status"><span></span>24/7 beschikbaar</div>
+            <Heading>{title[0]}<br/>{title[1]}<span class="dot">.</span></Heading>
+            <p>{text}</p>
+            <div class="actions">
+              <a class="btn" href={href}>{cta}{i===0?<ArrowDown size={20}/>:<ArrowRight size={20}/>}</a>
+              <a class="btn outline" href={contact.tel}><Phone size={18}/>{contact.number}</a>
+            </div>
+          </div>
+        </article>
+      })}
+    </div>
+    <div class="wrap controls">
+      <div class="position" aria-hidden="true"><span id="current">01</span><div class="track"><div></div></div>03</div>
+      <div class="arrows">
+        <button aria-label="Vorige dia"><ArrowLeft size={21}/></button>
+        <button aria-label="Volgende dia"><ArrowRight size={21}/></button>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section" id="diensten">
+    <div class="section-head">
+      <div><span class="label">Wat we doen</span><h2>Onze diensten<span class="dot">.</span></h2></div>
+      <a class="link" href="/beveiliging/">Alle diensten <ArrowRight size={20}/></a>
+    </div>
+    <Services limit={3}/>
+  </section>
+  <section class="tint">
+    <div class="wrap section split">
+      <img class="photo" src="/images/team.webp" alt="Het team van Veritas Security" loading="lazy" width="600" height="480"/>
+      <div>
+        <span class="label">Over Veritas Security</span>
+        <h2>Vanuit Hengelo, voor heel Twente<span class="dot">.</span></h2>
+        <p>Sinds 2011 beveiligen we bedrijven, woningen en publieke locaties in de regio. Met een team van 30 collega’s houden we de lijnen kort. U weet wie er bij u over de vloer komt en wie u kunt bellen.</p>
+        <ul class="checks">
+          <li><Check/>Gediplomeerde beveiligers</li>
+          <li><Check/>Dag en nacht bereikbaar</li>
+          <li><Check/>Persoonlijk contact in de regio</li>
+        </ul>
+        <a class="link" href="/over-ons/">Meer over ons <ArrowRight size={20}/></a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section review">
+    <span class="label">Ervaringen van klanten</span>
+    <blockquote>“De dagelijkse rapportage is duidelijk en overzichtelijk en wanneer nodig belt Deyis met extra uitleg.”</blockquote>
+    <p><strong>Thijs Meertens</strong> · Papillon Country Resort</p>
+  </section>
+  <section class="banner">
+    <div class="wrap"><h2>Wat kunnen we voor u beveiligen?</h2>
+    <a class="btn light" href="/offerte-aanvragen/">Offerte aanvragen <ArrowUpRight size={20}/></a></div>
+  </section>
+</Site>
+
+<script>
+  const slides = document.querySelectorAll<HTMLElement>('.slide');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.arrows button');
+  const track = document.querySelector<HTMLElement>('.track div')!;
+  let current = 0;
+  function show(step: number) {
+    const next = (current + step + slides.length) % slides.length;
+    slides[current].inert = true;
+    slides[current].setAttribute('aria-hidden', 'true');
+    slides[next].inert = false;
+    slides[next].setAttribute('aria-hidden', 'false');
+    document.querySelector('#current')!.textContent = String(next+1).padStart(2,'0');
+    track.style.transform = 'translateX(' + next*100 + '%)';
+    current = next;
+  }
+  buttons[0].onclick = () => show(-1);
+  buttons[1].onclick = () => show(1);
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  let start: Touch;
+  hero.ontouchstart = e => { start = e.touches[0]; };
+  hero.ontouchend = e => {
+    const dx = start.clientX - e.changedTouches[0].clientX;
+    const dy = start.clientY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > Math.max(55, 2*Math.abs(dy))) show(Math.sign(dx));
+  };
+</script>
+
+<style>
+  .hero {isolation:isolate;position:relative;background:var(--ink);color:white}
+  .slides {display:grid}
+  .slide {grid-area:1/1;isolation:isolate;display:flex;align-items:center;min-height:clamp(565px,44.5vw,810px);padding:75px 0 120px;opacity:0;transition:opacity .45s}
+  .slide[aria-hidden=false]{opacity:1;z-index:1}
+  .scene,.slide:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 45%;z-index:-2}
+  .slide:after {content:'';z-index:-1;background:linear-gradient(90deg,rgba(2,15,37,.9),rgba(4,19,43,.77) 32%,rgba(1,13,35,.12) 72%),linear-gradient(0deg,#030f23a6,transparent 24%)}
+  .slide:first-child:after {background:linear-gradient(90deg,rgba(1,14,34,.88),rgba(3,19,43,.64) 34%,rgba(1,15,34,.05) 70%),linear-gradient(0deg,#020e237a,transparent 25%)}
+  .status {font-size:13px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:14px;margin:0 0 23px 4px}
+  .status span {height:9px;width:9px;background:#48e9a1;border-radius:50%;box-shadow:0 0 0 5px #3ee89c26}
+  .slide :is(h1,h2){font-size:clamp(55px,5.25vw,96px);line-height:1.055;letter-spacing:-.055em;font-weight:700}
+  .slide p {font-size:clamp(18px,1.34vw,23px);line-height:1.55;max-width:28em;margin:24px 0 32px;color:#edf2fc;letter-spacing:-.01em;text-wrap:pretty}
+  .hero .dot {color:#2877ff}
+  .controls {display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:clamp(28px,2.65vw,55px);left:0;right:0;z-index:2;pointer-events:none}
+  .position {display:flex;align-items:center;gap:15px;color:#c5ccda;font-weight:500;font-size:14px;letter-spacing:.04em}
+  #current {color:white;font-weight:700}
+  .track {width:118px;height:2px;background:#ffffff45}
+  .track div {height:100%;width:33.333%;background:#3584ff;transition:transform .35s}
+  .arrows {display:flex;gap:12px;pointer-events:auto}
+  .arrows button {display:grid;place-items:center;border:1px solid #ffffff85;border-radius:50%;width:46px;height:46px;background:#04132935;transition:.2s}
+  .arrows button:hover {background:#fff;color:var(--ink)}
+  .review {text-align:center;max-width:850px}
+  blockquote {margin:24px auto 0;font-size:clamp(25px,2.5vw,39px);line-height:1.3;letter-spacing:-.035em;font-weight:550}
+  .review strong {color:var(--ink)}
+  .banner {background:var(--blue);color:white}
+  .banner .wrap {display:flex;gap:30px;justify-content:space-between;align-items:center;padding-block:58px}
+  .banner h2 {font-size:clamp(32px,3vw,54px)}
+  @media(max-width:1050px){
+    .slide :is(h1,h2){font-size:5.7vw}
+    .slide p{max-width:47vw}
+    .scene {object-position:63% center}
+  }
+  @media(max-width:750px){
+    .slide{padding:195px 0 102px;align-items:end;min-height:600px}
+    .scene{object-position:87% top;height:73%}
+    .slide:after,.slide:first-child:after {background:linear-gradient(0deg,#04152f 27%,#04152fe8 42%,#04152f55 76%,transparent),linear-gradient(90deg,#03183870,transparent)}
+    .slide :is(h1,h2){font-size:clamp(30px,9vw,54px)}
+    .status {font-size:11px;margin-bottom:16px}
+    .slide p{max-width:27em;font-size:16px;line-height:1.5;margin:18px 0 23px}
+    .actions{gap:10px}
+    .actions .btn{font-size:14px;padding:0 14px;gap:8px;min-height:48px}
+    .arrows button{width:42px;height:42px}
+    .track{width:75px}
+    .banner .wrap{align-items:flex-start;flex-direction:column}
+  }
+  @media(max-width:400px){.actions .btn{font-size:13px;gap:6px;padding:0 10px}.actions .btn svg{width:15px}}
+</style>

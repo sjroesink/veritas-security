@@ -1,0 +1,117 @@
+---
+import '@fontsource-variable/dm-sans';
+import '../styles/global.css';
+import { ArrowUpRight, ChevronDown, Menu, X, Phone, Mail, MapPin, ArrowUp } from '@lucide/astro';
+import { contact, services, serviceUrl } from '../data';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const pages = [
+  ['Home', '/'], ['Diensten', '/beveiliging/'], ['Over ons', '/over-ons/'],
+  ['Vacatures', '/vacatures/'], ['Contact', '/contact/'],
+];
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{title} | Veritas Security</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <meta property="og:title" content={title + ' | Veritas Security'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/images/hero.webp', Astro.site)} />
+    <meta property="og:locale" content="nl_NL" />
+  </head>
+  <body id="boven">
+    <a class="skip" href="#inhoud">Ga naar de inhoud</a>
+    <header>
+      <div class="wrap bar">
+        <a href="/" class="brand"><img src="/brand.svg" alt="Veritas Security – home" width="116" height="62" /></a>
+        <nav id="navigation" aria-label="Hoofdnavigatie">
+          {pages.map(([name, href]) => (
+            <div class:list={['nav-item', {current: href === path || (href !== '/' && path.startsWith(href))}]}>
+              <a href={href} aria-current={path === href ? 'page' : undefined}>{name}</a>
+              {href === '/beveiliging/' && <>
+                <button class="toggle-services" aria-expanded="false" aria-controls="submenu" aria-label="Dienstenmenu"><ChevronDown size={16} /></button>
+                <div id="submenu" hidden>
+                  {services.map(({name,slug,icon: Icon}) => <a href={serviceUrl(slug)}><Icon size={19}/>{name}</a>)}
+                </div>
+              </>}
+            </div>
+          ))}
+        </nav>
+        <a class="btn quote" href="/offerte-aanvragen/">Offerte aanvragen <ArrowUpRight size={20}/></a>
+        <button class="menu" aria-label="Hoofdmenu" aria-controls="navigation" aria-expanded="false"><Menu/><X/></button>
+      </div>
+    </header>
+    <main id="inhoud"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a href="/" class="brand"><img src="/brand.svg" alt="Veritas Security" width="126" height="68" loading="lazy" /></a>
+            <p>Veritas Security B.V.<br/>KvK 89758374</p>
+          </div>
+          <div><h3>Diensten</h3>
+            {services.map(({name,slug}) => <a href={serviceUrl(slug)}>{name}</a>)}
+          </div>
+          <div><h3>Veritas Security</h3>
+            {pages.slice(2).map(([name,href]) => <a href={href}>{name}</a>)}
+            <a href="/offerte-aanvragen/">Offerte aanvragen</a>
+            <a href="https://www.linkedin.com/company/veritas-security">LinkedIn <ArrowUpRight size={14}/></a>
+          </div>
+          <div><h3>Contact</h3>
+            <a href={contact.tel}><Phone size={17}/>{contact.number}</a>
+            <a href={'mailto:' + contact.email}><Mail size={17}/>{contact.email}</a>
+            <a href={contact.maps}><MapPin size={17}/>Wegtersweg 14<br/>7556 BR Hengelo</a>
+          </div>
+        </div>
+        <div class="legal">
+          <span>© {new Date().getFullYear()} Veritas Security</span>
+          <a href="https://veritassecurity.nl/privacyverklaring-eu/">Privacybeleid</a>
+          <a href="https://veritassecurity.nl/algemene-voorwaarden/">Algemene voorwaarden</a>
+          <a href="https://veritassecurity.nl/klachtenregeling/">Klachtenregeling</a>
+          <a href="#boven" aria-label="Terug naar boven"><ArrowUp size={20}/></a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('.menu')!;
+      const dropdown = document.querySelector<HTMLButtonElement>('.toggle-services')!;
+      const nav = document.querySelector('nav')!;
+      const panel = document.querySelector<HTMLElement>('#submenu')!;
+      function toggleServices(open: boolean) {
+        dropdown.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      }
+      function toggleNav(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('open', open);
+        if (!open) toggleServices(false);
+      }
+      menu.onclick = () => toggleNav(!nav.classList.contains('open'));
+      dropdown.onclick = () => toggleServices(panel.hidden);
+      document.addEventListener('click', event => {
+        const target = event.target as Element;
+        if (!target.closest('.toggle-services, #submenu')) toggleServices(false);
+        if (!target.closest('nav, .menu')) toggleNav(false);
+      });
+      document.addEventListener('focusin', event => {
+        if (!(event.target as Element).closest('header')) toggleNav(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (!panel.hidden) {
+          toggleServices(false);
+          dropdown.focus();
+        } else if (nav.classList.contains('open')) {
+          toggleNav(false);
+          menu.focus();
+        }
+      });
+    </script>
+  </body>
+</html>
