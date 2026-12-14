@@ -1,0 +1,66 @@
+---
+import Site from '../layouts/Site.astro';
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+---
+
+<Site
+  title="Over ons"
+  description="Maak kennis met het team van Veritas Security. Sinds 2011 een particulier beveiligingsbedrijf uit Hengelo met 30 collega’s in Twente."
+>
+  <section class="tint">
+    <div class="wrap section split">
+      <div>
+        <span class="label">Over ons</span>
+        <h1>
+          Beveiligers uit de buurt<span class="dot">.</span>
+        </h1>
+        <p>
+          Wij zijn Veritas Security, een particulier beveiligingsbedrijf uit Hengelo. Sinds 2011 werken
+          we voor ondernemers, gemeenten, zorginstellingen en particulieren in Twente.
+        </p>
+        <p>
+          Ons team telt 30 collega’s. De één opent ’s ochtends een winkelcentrum in Almelo. De ander
+          ontvangt bezoekers in een zorginstelling of rijdt ’s nachts een ronde door Hengelo.
+        </p>
+        <a href="/vacatures/" class="link">
+          Werken bij Veritas <ArrowRight size={20} />
+        </a>
+      </div>
+      <img
+        class="photo"
+        src="/images/team.webp"
+        alt="De beveiligers van Veritas Security in Hengelo"
+        width="610"
+        height="520"
+      />
+    </div>
+  </section>
+  <section class="wrap section split">
+    <img
+      class="photo"
+      src="/images/veritas.webp"
+      alt="Twee beveiligers van Veritas bij de surveillancewagen"
+      width="600"
+      height="450"
+      loading="lazy"
+    />
+    <div>
+      <span class="label">Betrokken in Twente</span>
+      <h2>
+        Een plek in ons team<span class="dot">.</span>
+      </h2>
+      <p>
+        Samen met gemeenten in de regio maken we werk toegankelijk voor mensen die moeilijk aan een baan
+        komen. Zo kunnen nieuwe collega’s ervaring opdoen in de beveiliging, dicht bij huis.
+      </p>
+      <a href="/contact/" class="link">
+        Neem contact op <ArrowUpRight size={20} />
+      </a>
+    </div>
+  </section>
+</Site>
+<style>
+  .link {
+    margin-top: 28px;
+  }
+</style>

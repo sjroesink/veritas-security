@@ -1,0 +1,22 @@
+---
+import Site from '../layouts/Site.astro';
+import { ArrowRight } from '@lucide/astro';
+---
+
+<Site title="Pagina niet gevonden" description="Deze pagina bestaat niet meer.">
+  <div class="wrap section">
+    <span class="label">404</span>
+    <h1>
+      Pagina niet gevonden<span class="dot">.</span>
+    </h1>
+    <p>Misschien is de pagina verplaatst. U vindt alle diensten en contactgegevens via de homepage.</p>
+    <a href="/" class="link">
+      Naar de homepage <ArrowRight size={20} />
+    </a>
+  </div>
+</Site>
+<style>
+  .link {
+    margin-top: 24px;
+  }
+</style>

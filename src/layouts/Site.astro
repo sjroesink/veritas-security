@@ -3,14 +3,21 @@ import '@fontsource-variable/dm-sans';
 import '../styles/global.css';
 import { ArrowUpRight, ChevronDown, Menu, X, Phone, Mail, MapPin, ArrowUp } from '@lucide/astro';
 import { contact, services, serviceUrl } from '../data';
-interface Props { title: string; description: string }
+interface Props {
+  title: string;
+  description: string;
+}
 const { title, description } = Astro.props;
 const path = Astro.url.pathname;
 const pages = [
-  ['Home', '/'], ['Diensten', '/beveiliging/'], ['Over ons', '/over-ons/'],
-  ['Vacatures', '/vacatures/'], ['Contact', '/contact/'],
+  ['Home', '/'],
+  ['Diensten', '/beveiliging/'],
+  ['Over ons', '/over-ons/'],
+  ['Vacatures', '/vacatures/'],
+  ['Contact', '/contact/'],
 ];
 ---
+
 <!doctype html>
 <html lang="nl">
   <head>
@@ -26,47 +33,105 @@ const pages = [
     <meta property="og:locale" content="nl_NL" />
   </head>
   <body id="boven">
-    <a class="skip" href="#inhoud">Ga naar de inhoud</a>
+    <a class="skip" href="#inhoud">
+      Ga naar de inhoud
+    </a>
     <header>
       <div class="wrap bar">
-        <a href="/" class="brand"><img src="/brand.svg" alt="Veritas Security – home" width="116" height="62" /></a>
+        <a href="/" class="brand">
+          <img src="/brand.svg" alt="Veritas Security – home" width="116" height="62" />
+        </a>
         <nav id="navigation" aria-label="Hoofdnavigatie">
           {pages.map(([name, href]) => (
-            <div class:list={['nav-item', {current: href === path || (href !== '/' && path.startsWith(href))}]}>
-              <a href={href} aria-current={path === href ? 'page' : undefined}>{name}</a>
-              {href === '/beveiliging/' && <>
-                <button class="toggle-services" aria-expanded="false" aria-controls="submenu" aria-label="Dienstenmenu"><ChevronDown size={16} /></button>
-                <div id="submenu" hidden>
-                  {services.map(({name,slug,icon: Icon}) => <a href={serviceUrl(slug)}><Icon size={19}/>{name}</a>)}
-                </div>
-              </>}
+            <div
+              class:list={[
+                'nav-item',
+                { current: href === path || (href !== '/' && path.startsWith(href)) },
+              ]}
+            >
+              <a href={href} aria-current={path === href ? 'page' : undefined}>
+                {name}
+              </a>
+              {href === '/beveiliging/' && (
+                <>
+                  <button
+                    class="toggle-services"
+                    aria-expanded="false"
+                    aria-controls="submenu"
+                    aria-label="Dienstenmenu"
+                  >
+                    <ChevronDown size={16} />
+                  </button>
+                  <div id="submenu" hidden>
+                    {services.map(({ name, slug, icon: Icon }) => (
+                      <a href={serviceUrl(slug)}>
+                        <Icon size={19} />
+                        {name}
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </nav>
-        <a class="btn quote" href="/offerte-aanvragen/">Offerte aanvragen <ArrowUpRight size={20}/></a>
-        <button class="menu" aria-label="Hoofdmenu" aria-controls="navigation" aria-expanded="false"><Menu/><X/></button>
+        <a class="btn quote" href="/offerte-aanvragen/">
+          Offerte aanvragen <ArrowUpRight size={20} />
+        </a>
+        <button class="menu" aria-label="Hoofdmenu" aria-controls="navigation" aria-expanded="false">
+          <Menu />
+          <X />
+        </button>
       </div>
     </header>
-    <main id="inhoud"><slot /></main>
+    <main id="inhoud">
+      <slot />
+    </main>
     <footer>
       <div class="wrap">
         <div class="foot-grid">
           <div>
-            <a href="/" class="brand"><img src="/brand.svg" alt="Veritas Security" width="126" height="68" loading="lazy" /></a>
-            <p>Veritas Security B.V.<br/>KvK 89758374</p>
+            <a href="/" class="brand">
+              <img src="/brand.svg" alt="Veritas Security" width="126" height="68" loading="lazy" />
+            </a>
+            <p>
+              Veritas Security B.V.
+              <br />
+              KvK 89758374
+            </p>
           </div>
-          <div><h3>Diensten</h3>
-            {services.map(({name,slug}) => <a href={serviceUrl(slug)}>{name}</a>)}
+          <div>
+            <h3>Diensten</h3>
+            {services.map(({ name, slug }) => (
+              <a href={serviceUrl(slug)}>{name}</a>
+            ))}
           </div>
-          <div><h3>Veritas Security</h3>
-            {pages.slice(2).map(([name,href]) => <a href={href}>{name}</a>)}
+          <div>
+            <h3>Veritas Security</h3>
+            {pages.slice(2).map(([name, href]) => (
+              <a href={href}>{name}</a>
+            ))}
             <a href="/offerte-aanvragen/">Offerte aanvragen</a>
-            <a href="https://www.linkedin.com/company/veritas-security">LinkedIn <ArrowUpRight size={14}/></a>
+            <a href="https://www.linkedin.com/company/veritas-security">
+              LinkedIn <ArrowUpRight size={14} />
+            </a>
           </div>
-          <div><h3>Contact</h3>
-            <a href={contact.tel}><Phone size={17}/>{contact.number}</a>
-            <a href={'mailto:' + contact.email}><Mail size={17}/>{contact.email}</a>
-            <a href={contact.maps}><MapPin size={17}/>Wegtersweg 14<br/>7556 BR Hengelo</a>
+          <div>
+            <h3>Contact</h3>
+            <a href={contact.tel}>
+              <Phone size={17} />
+              {contact.number}
+            </a>
+            <a href={'mailto:' + contact.email}>
+              <Mail size={17} />
+              {contact.email}
+            </a>
+            <a href={contact.maps}>
+              <MapPin size={17} />
+              Wegtersweg 14
+              <br />
+              7556 BR Hengelo
+            </a>
           </div>
         </div>
         <div class="legal">
@@ -74,7 +139,9 @@ const pages = [
           <a href="https://veritassecurity.nl/privacyverklaring-eu/">Privacybeleid</a>
           <a href="https://veritassecurity.nl/algemene-voorwaarden/">Algemene voorwaarden</a>
           <a href="https://veritassecurity.nl/klachtenregeling/">Klachtenregeling</a>
-          <a href="#boven" aria-label="Terug naar boven"><ArrowUp size={20}/></a>
+          <a href="#boven" aria-label="Terug naar boven">
+            <ArrowUp size={20} />
+          </a>
         </div>
       </div>
     </footer>
@@ -90,19 +157,20 @@ const pages = [
       function toggleNav(open: boolean) {
         menu.setAttribute('aria-expanded', String(open));
         nav.classList.toggle('open', open);
-        if (!open) toggleServices(false);
+        if (open) nav.querySelector('a')?.focus({ preventScroll: true });
+        else toggleServices(false);
       }
       menu.onclick = () => toggleNav(!nav.classList.contains('open'));
-      dropdown.onclick = () => toggleServices(panel.hidden);
-      document.addEventListener('click', event => {
+      dropdown.onclick = () => toggleServices(Boolean(panel.hidden));
+      document.addEventListener('click', (event) => {
         const target = event.target as Element;
         if (!target.closest('.toggle-services, #submenu')) toggleServices(false);
         if (!target.closest('nav, .menu')) toggleNav(false);
       });
-      document.addEventListener('focusin', event => {
+      document.addEventListener('focusin', (event) => {
         if (!(event.target as Element).closest('header')) toggleNav(false);
       });
-      document.addEventListener('keydown', event => {
+      document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
         if (!panel.hidden) {
           toggleServices(false);

@@ -1,0 +1,278 @@
+---
+import Site from '../layouts/Site.astro';
+import { Phone, Mail, MapPin, ArrowUpRight, Copy } from '@lucide/astro';
+import { services, contact } from '../data';
+
+export function getStaticPaths() {
+  return ['contact', 'offerte-aanvragen'].map((form) => ({ params: { form } }));
+}
+const quote = Astro.params.form === 'offerte-aanvragen';
+const title = quote ? 'Offerte aanvragen' : 'Contact opnemen';
+const description = quote
+  ? 'Vertel ons welke locatie u wilt beveiligen en wanneer u hulp nodig heeft. We maken graag een vrijblijvende offerte voor u.'
+  : 'Heeft u een vraag over beveiliging? Bel of mail ons team in Hengelo. Voor dringende vragen zijn we dag en nacht telefonisch bereikbaar.';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT;
+---
+
+<Site title={title} description={description}>
+  <section class="tint">
+    <div class="wrap section contact">
+      <div>
+        <span class="label">Veritas Security</span>
+        <h1>
+          {title}
+          <span class="dot">.</span>
+        </h1>
+        <p>{description}</p>
+        <div class="details">
+          <a href={contact.tel}>
+            <Phone />
+            {contact.number}
+          </a>
+          <a href={'mailto:' + contact.email}>
+            <Mail />
+            {contact.email}
+          </a>
+          <a href={contact.maps}>
+            <MapPin />
+            Wegtersweg 14, 7556 BR Hengelo
+          </a>
+        </div>
+      </div>
+      <form
+        method="post"
+        action={endpoint || 'mailto:' + contact.email}
+        data-endpoint={endpoint}
+        data-address={contact.email}
+      >
+        <h2>{quote ? 'Uw aanvraag' : 'Stuur ons een bericht'}</h2>
+        <input type="hidden" name="Onderwerp" value={title} />
+        <label>
+          Naam
+          <input autocomplete="name" name="Naam" maxlength="100" required />
+        </label>
+        <div class="row">
+          <label>
+            E-mailadres
+            <input type="email" name="E-mail" autocomplete="email" maxlength="180" required />
+          </label>
+          <label>
+            Telefoon <span>(optioneel)</span>
+            <input type="tel" name="Telefoon" autocomplete="tel" maxlength="30" />
+          </label>
+        </div>
+        {quote && (
+          <>
+            <label>
+              Beveiligingsdienst
+              <select name="Dienst" required>
+                <option value="">Kies een dienst</option>
+                {services.map((service) => (
+                  <option data-slug={service.slug}>{service.name}</option>
+                ))}
+                <option>Overig of advies gewenst</option>
+              </select>
+            </label>
+            <label>
+              Locatie
+              <input name="Locatie" placeholder="Plaats of regio" maxlength="150" required />
+            </label>
+          </>
+        )}
+        <label>
+          Bericht
+          <textarea
+            required
+            name="Bericht"
+            rows="4"
+            maxlength="1500"
+            placeholder={
+              quote ? 'Wanneer en waarvoor heeft u beveiliging nodig?' : 'Waarmee kunnen we u helpen?'
+            }
+          ></textarea>
+        </label>
+        {!endpoint && <p>U verstuurt het bericht zelf vanuit uw e-mailprogramma.</p>}
+        <button class="btn" type="submit">
+          {endpoint ? 'Versturen' : 'Open e-mailprogramma'}
+          <ArrowUpRight size={20} />
+        </button>
+        <div class="fallback" hidden>
+          <p>
+            Opent er geen e-mailprogramma? Kopieer uw bericht en mail het naar{' '}
+            <strong>{contact.email}</strong>.
+          </p>
+          <button type="button" class="link">
+            <Copy size={16} />
+            Bericht kopiëren
+          </button>
+        </div>
+        <div role="status"></div>
+      </form>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const form = document.querySelector('form')!;
+  const selected = new URLSearchParams(location.search).get('dienst');
+  const option = Array.from(form.querySelectorAll('option')).find((o) => o.dataset.slug === selected);
+  if (option) option.selected = true;
+  const status = form.querySelector<HTMLElement>('[role=status]')!;
+  const fallback = form.querySelector<HTMLElement>('.fallback')!;
+  const button = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const message = () =>
+    Array.from(new FormData(form))
+      .filter(([, value]) => value)
+      .map(([key, value]) => key + ': ' + value)
+      .join('\r\n');
+  form.querySelector<HTMLButtonElement>('.fallback button')!.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(message());
+      status.textContent = 'Bericht gekopieerd.';
+    } catch {
+      const field = document.createElement('textarea');
+      field.readOnly = true;
+      field.value = message();
+      field.setAttribute('aria-label', 'Kopieer dit bericht');
+      status.replaceChildren(field);
+      field.select();
+    }
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    const data = new FormData(form);
+    if (!form.dataset.endpoint) {
+      fallback.hidden = false;
+      const subject = [data.get('Onderwerp'), data.get('Dienst')].filter(Boolean).join(' – ');
+      location.href =
+        'mailto:' +
+        form.dataset.address +
+        '?subject=' +
+        encodeURIComponent(subject) +
+        '&body=' +
+        encodeURIComponent(message());
+      return;
+    }
+    button.disabled = true;
+    try {
+      const response = await fetch(form.dataset.endpoint, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error();
+      form.reset();
+      status.textContent = 'Bedankt, uw bericht is verzonden.';
+      fallback.hidden = true;
+    } catch {
+      status.textContent =
+        'Versturen is niet gelukt. Probeer het opnieuw of neem telefonisch contact op.';
+      fallback.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  };
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: start;
+    gap: 7%;
+  }
+  .details {
+    margin-top: 32px;
+    display: grid;
+    gap: 22px;
+  }
+  .details a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .details a:hover,
+  .details svg {
+    color: var(--blue);
+  }
+  form {
+    padding: clamp(24px, 3vw, 54px);
+    box-shadow: 0 10px 38px #1237650a;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: white;
+    min-width: 0;
+  }
+  h2 {
+    font-size: clamp(26px, 2.2vw, 36px);
+    margin-bottom: 28px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+  label span {
+    font-weight: 400;
+    color: var(--gray);
+  }
+  input,
+  textarea,
+  select {
+    display: block;
+    padding: 13px;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 400;
+    background: white;
+    border: 1px solid #bfcbdb;
+    border-radius: 6px;
+    margin-top: 8px;
+    resize: vertical;
+  }
+  form p,
+  form .link,
+  [role='status'] {
+    font-size: 15px;
+  }
+  form .link,
+  form .btn,
+  [role='status']:not(:empty) {
+    margin-top: 16px;
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  @media (max-width: 960px) {
+    .contact {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .details {
+      gap: 14px;
+    }
+  }
+  @media (max-width: 580px) {
+    .row {
+      display: block;
+    }
+    .details a {
+      font-size: 15px;
+    }
+    .btn {
+      font-size: 14px;
+      padding: 0 15px;
+      gap: 10px;
+    }
+  }
+</style>

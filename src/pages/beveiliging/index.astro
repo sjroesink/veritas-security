@@ -1,0 +1,25 @@
+---
+import Site from '../../layouts/Site.astro';
+import Services from '../../components/Services.astro';
+import { ArrowRight } from '@lucide/astro';
+---
+
+<Site
+  title="Onze beveiligingsdiensten"
+  description="Alle diensten van Veritas Security in Twente. Ontdek welke beveiliging past bij uw locatie, van winkelsurveillance tot zorgbeveiliging."
+>
+  <section class="wrap section">
+    <div class="section-head">
+      <div>
+        <span class="label">Beveiliging in Twente</span>
+        <h1>
+          Onze diensten<span class="dot">.</span>
+        </h1>
+      </div>
+      <a href="/contact/" class="link">
+        Vraag advies <ArrowRight size={20} />
+      </a>
+    </div>
+    <Services />
+  </section>
+</Site>

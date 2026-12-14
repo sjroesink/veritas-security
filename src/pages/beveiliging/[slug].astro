@@ -1,0 +1,84 @@
+---
+import Site from '../../layouts/Site.astro';
+import { ArrowLeft, ArrowUpRight, Check, Phone } from '@lucide/astro';
+import { services, contact } from '../../data';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: service }));
+}
+const { name, image, intro, text, slug, options } = Astro.props;
+---
+
+<Site title={name + ' in Twente'} description={intro}>
+  <section class="tint">
+    <div class="wrap section split">
+      <div>
+        <a class="link back" href="/beveiliging/">
+          <ArrowLeft size={18} /> Alle diensten
+        </a>
+        <h1>
+          {name}
+          <span class="dot">.</span>
+        </h1>
+        <p>{intro}</p>
+        <div class="actions">
+          <a class="btn" href={'/offerte-aanvragen/?dienst=' + slug}>
+            Offerte aanvragen <ArrowUpRight size={20} />
+          </a>
+          <a class="link" href={contact.tel}>
+            <Phone size={18} />
+            {contact.number}
+          </a>
+        </div>
+      </div>
+      <img class="photo" src={'/images/' + image + '.webp'} width="640" height="512" alt="" />
+    </div>
+  </section>
+  <section class="wrap section split">
+    <div>
+      <span class="label">Onze aanpak</span>
+      <h2>Wat kunt u verwachten?</h2>
+      <p>{text}</p>
+    </div>
+    <div>
+      <ul class="checks">
+        {options.map((item: string) => (
+          <li>
+            <Check />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <a class="link" href="/contact/">
+        Bespreek uw situatie <ArrowUpRight size={20} />
+      </a>
+    </div>
+  </section>
+</Site>
+<style>
+  .back {
+    margin-bottom: 28px;
+  }
+  .actions {
+    margin-top: 30px;
+    gap: 24px;
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 70px);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 5%;
+  }
+  @media (max-width: 960px) {
+    .split {
+      grid-template-columns: 100%;
+      gap: 30px;
+    }
+    h1 {
+      font-size: clamp(24px, 7vw, 54px);
+    }
+  }
+</style>
